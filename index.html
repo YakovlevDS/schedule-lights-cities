@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Світло">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <title>Графік відключень - Запоріжжя</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(15, 23, 42, 0.05);
+            --card-border: rgba(255, 255, 255, 0.15);
+            --text-main: #ffffff;
+            --text-secondary: #f1f5f9;
+            --accent-color: #38bdf8;
+            --slogan-color: #fde047;
+            --slogan-glow: rgba(250, 204, 21, 0.9);
+            --status-on-bg: rgba(4, 120, 87, 0.6);
+            --status-on-text: #ffffff;
+            --status-on-border: #10b981;
+            --status-off-bg: rgba(185, 28, 28, 0.6);
+            --status-off-text: #ffffff;
+            --status-off-border: #ef4444;
+            --donate-bg: rgba(15, 23, 42, 0.8);
+            --donate-border: #eab308;
+            --donate-text: #fde047;
+            --shadow-color: rgba(0, 0, 0, 0.8);
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(15, 23, 42, 0.1);
+            --text-main: #000000;
+            --text-secondary: #334155;
+            --accent-color: #0284c7;
+            --slogan-color: #991b1b;
+            --slogan-glow: rgba(220, 38, 38, 0.6);
+            --status-on-bg: rgba(16, 185, 129, 0.7);
+            --status-on-text: #ffffff;
+            --status-on-border: #059669;
+            --status-off-bg: rgba(244, 63, 94, 0.7);
+            --status-off-text: #ffffff;
+            --status-off-border: #e11d48;
+            --donate-bg: #ffffff;
+            --donate-border: #d97706;
+            --donate-text: #b45309;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0; padding: 0; display: flex; justify-content: center;
+            align-items: center; min-height: 100vh; background-color: var(--bg-color);
+            background-image: linear-gradient(rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.4)), url('bg.webp');
+            background-size: cover; background-position: center 20%;
+            background-attachment: fixed; color: var(--text-main);
+        }
+
+        [data-theme="light"] body {
+            background-image: linear-gradient(rgba(248, 250, 252, 0.6), rgba(248, 250, 252, 0.6)), url('bg.webp');
+        }
+
+        .container {
+            width: 100%; max-width: 500px; background: var(--card-bg);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            padding: 28px; border-radius: 30px; border: 1px solid var(--card-border);
+            box-shadow: 0 10px 30px var(--shadow-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+
+        .header-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .controls-right { display: flex; gap: 10px; }
+
+        select, button {
+            padding: 10px 16px; border-radius: 16px; border: 1px solid var(--card-border);
+            background: rgba(0, 0, 0, 0.2); color: var(--text-main); font-weight: 700;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        [data-theme="light"] select, [data-theme="light"] button { background: rgba(255, 255, 255, 0.5); }
+        select option { background-color: var(--bg-color); color: var(--text-main); }
+
+        .slogan-box {
+            text-align: center; margin: 0 0 20px 0; padding: 14px 16px; border-radius: 20px;
+            background: rgba(0, 0, 0, 0.2); border: 1px solid var(--card-border);
+            color: var(--slogan-color); font-size: 16px; font-weight: 900;
+            letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 0 10px var(--slogan-glow);
+        }
+        @keyframes pulseGlow {
+            0% { transform: scale(1); filter: drop-shadow(0 0 10px var(--slogan-glow)); }
+            100% { transform: scale(1.02); filter: drop-shadow(0 0 20px var(--slogan-glow)); }
+        }
+
+        h1 { text-align: center; margin: 0 0 6px 0; font-size: 28px; font-weight: 900; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        h2 { text-align: center; color: var(--accent-color); margin: 0 0 16px 0; font-size: 18px; font-weight: 800; }
+
+        .day-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .day-btn {
+            padding: 12px; border-radius: 16px; background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--card-border); color: var(--text-main);
+            font-weight: 800; font-size: 15px; cursor: pointer; transition: all 0.3s ease;
+        }
+        [data-theme="light"] .day-btn { background: rgba(255, 255, 255, 0.5); }
+        .day-btn.active { background: var(--accent-color); color: #0f172a; border-color: var(--accent-color); box-shadow: 0 0 20px var(--accent-color); }
+        body:not(.no-anim) .day-btn.active { transform: translateY(-3px); }
+
+        .queue-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+        .queue-btn {
+            padding: 14px 8px; text-align: center; background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--card-border); border-radius: 14px;
+            color: var(--text-main); font-weight: 800; cursor: pointer; transition: all 0.3s ease;
+        }
+        [data-theme="light"] .queue-btn { background: rgba(255, 255, 255, 0.5); }
+        .queue-btn.active { background: var(--accent-color); color: #0f172a; border-color: var(--accent-color); box-shadow: 0 0 15px var(--accent-color); }
+        body:not(.no-anim) .queue-btn.active { transform: translateY(-2px); }
+
+        .date-display { text-align: center; font-size: 16px; color: var(--text-secondary); margin-bottom: 12px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+
+        .status-box {
+            text-align: center; font-size: 24px; font-weight: 900; margin-bottom: 20px;
+            padding: 24px; border-radius: 20px; border: 1px solid transparent;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        @keyframes statusPulse {
+            0% { transform: scale(1); filter: brightness(1); }
+            100% { transform: scale(1.02); filter: brightness(1.1); }
+        }
+        .status-box.on { background: var(--status-on-bg); color: var(--status-on-text); border-color: var(--status-on-border); text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .status-box.off { background: var(--status-off-bg); color: var(--status-off-text); border-color: var(--status-off-border); text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .status-box.fallback { background: rgba(100, 116, 139, 0.5); color: var(--text-main); border-color: #64748b; animation: none; font-size: 20px; }
+
+        .schedule { list-style: none; padding: 0; margin: 0; }
+        .schedule li {
+            padding: 16px; display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0, 0, 0, 0.2); margin-bottom: 10px; border-radius: 16px; border: 1px solid var(--card-border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        [data-theme="light"] .schedule li { background: rgba(255, 255, 255, 0.3); }
+
+        .time-slot { font-weight: 800; font-size: 16px; color: var(--text-main); text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+        .status-slot { font-weight: 900; padding: 8px 16px; border-radius: 12px; font-size: 14px; border: 1px solid transparent; }
+
+        .status-slot.on { background: var(--status-on-bg); color: var(--status-on-text); border-color: var(--status-on-border); }
+        .status-slot.off { background: var(--status-off-bg); color: var(--status-off-text); border-color: var(--status-off-border); }
+
+        .action-container { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+        .btn-update {
+            background: var(--accent-color); color: #0f172a; border: none;
+            padding: 16px; font-size: 18px; border-radius: 18px; font-weight: 900; cursor: pointer;
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.4); transition: all 0.3s ease;
+        }
+        body:not(.no-anim) .btn-update:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(56, 189, 248, 0.7); }
+
+        .btn-donate {
+            display: block; text-align: center; text-decoration: none;
+            background: var(--donate-bg); color: var(--donate-text);
+            padding: 18px; font-size: 18px; border-radius: 18px; font-weight: 900;
+            border: 2px solid var(--donate-border); box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            transition: all 0.3s ease;
+        }
+        body:not(.no-anim) .btn-donate { animation: goldPulse 2s infinite alternate; }
+        @keyframes goldPulse {
+            0% { border-color: var(--donate-border); box-shadow: 0 0 15px rgba(234, 179, 8, 0.3); }
+            50% { border-color: #ffffff; box-shadow: 0 0 30px rgba(234, 179, 8, 0.7); }
+            100% { border-color: var(--donate-border); box-shadow: 0 0 15px rgba(234, 179, 8, 0.3); }
+        }
+        body:not(.no-anim) .btn-donate:hover { transform: translateY(-3px); filter: brightness(1.2); }
+
+        .street-lookup { text-align: center; padding: 14px; background: rgba(0, 0, 0, 0.2); border-radius: 18px; border: 1px solid var(--card-border); }
+        [data-theme="light"] .street-lookup { background: rgba(255, 255, 255, 0.4); }
+        .street-lookup a { color: var(--accent-color); text-decoration: none; font-weight: 800; display: block; font-size: 15px; }
+
+        .anim-toggle.disabled { opacity: 0.5; text-decoration: line-through; }
+
+        /* ================= v2: чіткість, контраст, 3D, анімації ================= */
+        body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-variant-numeric: lining-nums tabular-nums;
+               background-image: linear-gradient(rgba(8, 12, 24, 0.55), rgba(8, 12, 24, 0.55)), url('bg.webp'); }
+        :root { --card-bg: rgba(10, 15, 30, 0.62); --status-on-bg: rgba(5, 150, 105, 0.9); --status-off-bg: rgba(220, 38, 38, 0.9); }
+        [data-theme="light"] { --card-bg: rgba(255, 255, 255, 0.74); --status-on-bg: #047857; --status-off-bg: #be123c; --status-on-border: #065f46; --status-off-border: #9f1239; }
+        [data-theme="light"] body { background-image: linear-gradient(rgba(248, 250, 252, 0.6), rgba(248, 250, 252, 0.6)), url('bg.webp'); }
+
+        /* цифри: без розмитих тіней, табличні, трохи більші */
+        .time-slot { font-size: 19px; font-weight: 800; letter-spacing: 0.03em; text-shadow: none; font-variant-numeric: lining-nums tabular-nums; }
+        .status-slot { font-size: 14px; font-weight: 800; text-shadow: none; }
+        .date-display { text-shadow: none; }
+        h1 { text-shadow: none; }
+        .status-box, .status-box.on, .status-box.off { text-shadow: none !important; }
+        .schedule li { background: rgba(0, 0, 0, 0.38); }
+        [data-theme="light"] .schedule li { background: rgba(255, 255, 255, 0.78); }
+        [data-theme="light"] .time-slot { text-shadow: none; }
+
+        /* 3D-режим: нахил за курсором/пальцем + відблиск; у спокої картка пласка, тому цифри різкі */
+        .container { position: relative; transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+                     box-shadow: calc(var(--sx, 0) * 1px) calc(10px + var(--sy, 0) * 1px) 30px var(--shadow-color); }
+        .container::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+                             background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.28), transparent 55%);
+                             mix-blend-mode: overlay; transition: opacity 0.3s; }
+        .container.tilting::before { opacity: 1; }
+
+        /* лозунг: прапорний градієнт, що тече, + смужка прапора */
+        .slogan-box { position: relative; overflow: hidden; padding: 14px 16px 18px; background: rgba(0, 0, 0, 0.4); text-shadow: none; }
+        .slogan-text { font-weight: 900; background: linear-gradient(90deg, #38bdf8, #fde047, #38bdf8); background-size: 200% 100%;
+                       -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+        [data-theme="light"] .slogan-text { background-image: linear-gradient(90deg, #0057b7, #d97706, #0057b7); }
+        .slogan-box::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(180deg, #0057b7 50%, #ffd700 50%); }
+        body:not(.no-anim) .slogan-text { animation: flagFlow 5s linear infinite; }
+        @keyframes flagFlow { to { background-position: 200% 0; } }
+
+        /* статус: пульсуюче кільце замість scale (текст не розмивається) */
+        body:not(.no-anim) .status-box.on { animation: ringOn 2s ease-out infinite; }
+        body:not(.no-anim) .status-box.off { animation: ringOff 2s ease-out infinite; }
+        @keyframes ringOn  { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); } 100% { box-shadow: 0 0 0 16px rgba(16, 185, 129, 0); } }
+        @keyframes ringOff { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }  100% { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); } }
+
+        /* поточний проміжок + шкала доби */
+        .schedule li.now { outline: 3px solid var(--accent-color); outline-offset: -3px; }
+        .schedule li.now .time-slot::before { content: "●"; color: var(--accent-color); margin-right: 8px; }
+        body:not(.no-anim) .schedule li.now .time-slot::before { animation: blink 1.2s ease-in-out infinite; }
+        @keyframes blink { 50% { opacity: 0.25; } }
+        .timeline-wrap { position: relative; margin: 0 0 6px; }
+        .timeline { display: flex; height: 16px; border-radius: 8px; overflow: hidden; border: 1px solid var(--card-border); }
+        .timeline span { height: 100%; }
+        .timeline .on { background: var(--status-on-border); }
+        .timeline .off { background: var(--status-off-border); }
+        .timeline-marker { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1.5px #0f172a; }
+        .timeline-scale { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--text-secondary); margin: 4px 2px 14px; font-variant-numeric: tabular-nums; }
+
+        .btn-feedback { display: block; text-align: center; text-decoration: none; padding: 14px; border-radius: 18px; font-size: 16px; font-weight: 800;
+                        color: var(--text-main); background: rgba(0, 0, 0, 0.38); border: 1px solid var(--accent-color); transition: all 0.3s ease; }
+        [data-theme="light"] .btn-feedback { background: rgba(255, 255, 255, 0.78); color: #0f172a; }
+        body:not(.no-anim) .btn-feedback:hover { transform: translateY(-3px); box-shadow: 0 0 18px var(--accent-color); }
+
+        .btn-pwa { padding: 14px; border-radius: 18px; font-size: 16px; font-weight: 800; background: rgba(0, 0, 0, 0.38); color: var(--text-main); border: 1px solid var(--card-border); }
+        [data-theme="light"] .btn-pwa { background: rgba(255, 255, 255, 0.78); color: #0f172a; }
+        .btn-pwa.active { border-color: var(--status-on-border); background: var(--status-on-bg); color: #fff; }
+        .pwa-hint { text-align: center; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-top: -6px; }
+
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    </style>
+</head>
+<body>
+    <div class="container" id="main-card">
+        <div class="header-controls">
+            <select id="city-select" onchange="changeCity()" aria-label="City"></select>
+            <select id="lang-select" onchange="changeLanguage()">
+                <option value="uk">🇺🇦 UA</option>
+                <option value="en">🇬🇧 EN</option>
+                <option value="pl">🇵🇱 PL</option>
+                <option value="de">🇩🇪 DE</option>
+                <option value="fr">🇫🇷 FR</option>
+                <option value="es">🇪🇸 ES</option>
+                <option value="it">🇮🇹 IT</option>
+            </select>
+            <div class="controls-right">
+                <button class="anim-toggle" id="anim-btn" onclick="toggleAnimation()" title="Toggle 3D Animations">3D</button>
+                <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()">🌓</button>
+            </div>
+        </div>
+
+        <div class="slogan-box" id="slogan-box"><span class="slogan-text" id="slogan-text">РУССКІЙ ВОЄННИЙ КОРАБЛЬ, ІДІ… !</span></div>
+
+        <h1 id="main-title">Запоріжжя - Графік відключень</h1>
+        <h2 id="subtitle">Черга 1.1</h2>
+
+        <div class="day-tabs">
+            <button class="day-btn active" id="tab-today" onclick="changeDay('today')">Сьогодні</button>
+            <button class="day-btn" id="tab-tomorrow" onclick="changeDay('tomorrow')">Завтра</button>
+        </div>
+
+        <div class="queue-grid" id="queue-buttons"></div>
+        <div class="date-display" id="date-display">Завантаження...</div>
+        <div id="status-box" class="status-box">Визначення статусу...</div>
+        <div class="timeline-wrap" id="timeline-wrap" style="display:none">
+            <div class="timeline" id="timeline"></div>
+            <div class="timeline-marker" id="timeline-marker" style="display:none"></div>
+        </div>
+        <div class="timeline-scale" id="timeline-scale" style="display:none"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+        <ul class="schedule" id="schedule-list"></ul>
+
+        <div class="action-container">
+            <button class="btn-update" id="update-btn" onclick="fetchSchedule(true)">Оновити дані</button>
+            <a href="https://send.monobank.ua/jar/8VCdT8EKDc" target="_blank" class="btn-donate" id="donate-btn">💛 Копійка на Перемогу!</a>
+            <button class="btn-pwa" id="notify-btn" onclick="toggleNotify()"></button>
+            <div class="pwa-hint" id="notify-hint"></div>
+            <button class="btn-pwa" id="install-btn" onclick="installApp()" style="display:none"></button>
+            <a href="mailto:1y3yyy@gmail.com" class="btn-feedback" id="feedback-link">✉️ Зворотний зв'язок</a>
+            <div class="street-lookup">
+                <a href="https://script.google.com/macros/s/AKfycbwFgBo9W8JL_7FqghJ1hDiE-Fyxzs4GZJAq2xhTseOiv5ZnkusMKj0_g9R0DJKko19r/exec" target="_blank" id="lookup-link">🔍 Пошук черги за вулицею</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            uk: { locale: 'uk-UA', slogan: "РУССКІЙ ВОЄННИЙ КОРАБЛЬ, ІДІ… !", mainTitle: "Запоріжжя - Графік відключень", queuePrefix: "Черга", today: "Сьогодні", tomorrow: "Завтра", on: "Є світло", off: "Немає світла", currentOn: "Зараз світло є", currentOff: "Зараз світла немає", updateBtn: "Оновити дані", updating: "Оновлення...", fallbackStatus: "дані оновлюються", fallbackText: "дані оновлюються", noData: "Графік ще не складено", offTotal: "Без світла", hUnit: "год", feedbackBtn: "✉️ Зворотний зв'язок · Замовлення · Пропозиції", feedbackSubject: "Графік відключень: зворотний зв'язок", notifyOff: "🔔 Нагадувати про відключення", notifyOn: "🔔 Нагадування увімкнено", notifyDenied: "🔕 Сповіщення заблоковано в браузері", notifyUnsupported: "Сповіщення тут не підтримуються", notifyHint: "Працює, поки застосунок відкритий або у фоні", installBtn: "📲 Встановити застосунок", iosHint: "Натисніть «Поділитися» → «На екран Додому»", soonOff: "Через {m} хв світла не буде", soonOn: "Через {m} хв світло з'явиться", notifyEnabledMsg: "Нагадування увімкнено", donateBtn: "💛 Копійка на Перемогу!", lookupLink: "🔍 Пошук черги за вулицею" },
+            en: { locale: 'en-GB', slogan: "RUSSIAN WARSHIP, GO F*CK YOURSELF!", mainTitle: "Zaporizhzhia - Outage Schedule", queuePrefix: "Queue", today: "Today", tomorrow: "Tomorrow", on: "Power is on", off: "Power is off", currentOn: "Power is currently on", currentOff: "Power is currently off", updateBtn: "Update Data", updating: "Updating...", fallbackStatus: "Data updating", fallbackText: "Data updating", noData: "Schedule not published yet", offTotal: "Without power", hUnit: "h", feedbackBtn: "✉️ Feedback · Orders · Suggestions", feedbackSubject: "Outage schedule: feedback", notifyOff: "🔔 Remind me about outages", notifyOn: "🔔 Reminders on", notifyDenied: "🔕 Notifications blocked in browser", notifyUnsupported: "Notifications not supported here", notifyHint: "Works while the app is open or in background", installBtn: "📲 Install app", iosHint: "Tap Share → Add to Home Screen", soonOff: "Power goes off in {m} min", soonOn: "Power comes back in {m} min", notifyEnabledMsg: "Reminders enabled", donateBtn: "💛 A penny for Victory!", lookupLink: "🔍 Street queue search" },
+            pl: { locale: 'pl-PL', slogan: "RUSKI OKRĘCIE WOJENNY, SPIERDALAJ!", mainTitle: "Zaporoże - Harmonogram wyłączeń", queuePrefix: "Kolejka", today: "Dzisiaj", tomorrow: "Jutro", on: "Jest prąd", off: "Brak prądu", currentOn: "Teraz jest prąd", currentOff: "Teraz nie ma prądu", updateBtn: "Aktualizuj dane", updating: "Aktualizacja...", fallbackStatus: "Dane w trakcie aktualizacji", fallbackText: "Dane w trakcie aktualizacji", noData: "Harmonogram jeszcze nie opublikowany", offTotal: "Bez prądu", hUnit: "godz.", feedbackBtn: "✉️ Kontakt · Zamówienia · Propozycje", feedbackSubject: "Harmonogram wyłączeń: kontakt", notifyOff: "🔔 Przypominaj o wyłączeniach", notifyOn: "🔔 Przypomnienia włączone", notifyDenied: "🔕 Powiadomienia zablokowane w przeglądarce", notifyUnsupported: "Powiadomienia nie są tu obsługiwane", notifyHint: "Działa, gdy aplikacja jest otwarta lub w tle", installBtn: "📲 Zainstaluj aplikację", iosHint: "Kliknij Udostępnij → Do ekranu początkowego", soonOff: "Za {m} min zabraknie prądu", soonOn: "Za {m} min wróci prąd", notifyEnabledMsg: "Przypomnienia włączone", donateBtn: "💛 Grosz na Zwycięstwo!", lookupLink: "🔍 Wyszukiwanie kolejki po ulicy" },
+            de: { locale: 'de-DE', slogan: "RUSSISCHES KRIEGSSCHIFF, F*CK DICH!", mainTitle: "Saporischschja - Stromausfallplan", queuePrefix: "Gruppe", today: "Heute", tomorrow: "Morgen", on: "Strom ist da", off: "Kein Strom", currentOn: "Aktuell gibt es Strom", currentOff: "Aktuell kein Strom", updateBtn: "Daten aktualisieren", updating: "Aktualisierung...", fallbackStatus: "Daten werden aktualisiert", fallbackText: "Daten werden aktualisiert", noData: "Plan noch nicht veröffentlicht", offTotal: "Ohne Strom", hUnit: "Std.", feedbackBtn: "✉️ Feedback · Bestellungen · Vorschläge", feedbackSubject: "Stromausfallplan: Feedback", notifyOff: "🔔 An Ausfälle erinnern", notifyOn: "🔔 Erinnerungen an", notifyDenied: "🔕 Benachrichtigungen im Browser blockiert", notifyUnsupported: "Benachrichtigungen hier nicht unterstützt", notifyHint: "Funktioniert bei geöffneter App oder im Hintergrund", installBtn: "📲 App installieren", iosHint: "Teilen → Zum Home-Bildschirm tippen", soonOff: "In {m} Min. fällt der Strom aus", soonOn: "In {m} Min. kommt der Strom zurück", notifyEnabledMsg: "Erinnerungen aktiviert", donateBtn: "💛 Ein Cent für den Sieg!", lookupLink: "🔍 Straßensuche nach Gruppe" },
+            fr: { locale: 'fr-FR', slogan: "NAVIRE DE GUERRE RUSSE, VA TE F*UTRE !", mainTitle: "Zaporijjia - Calendrier des coupures", queuePrefix: "File", today: "Aujourd'hui", tomorrow: "Demain", on: "Courant rétabli", off: "Coupure de courant", currentOn: "Il y a du courant", currentOff: "Pas de courant actuellement", updateBtn: "Mettre à jour", updating: "Mise à jour...", fallbackStatus: "Mise à jour des données", fallbackText: "Mise à jour des données", noData: "Horaire pas encore publié", offTotal: "Sans courant", hUnit: "h", feedbackBtn: "✉️ Contact · Commandes · Suggestions", feedbackSubject: "Calendrier des coupures : contact", notifyOff: "🔔 Me rappeler les coupures", notifyOn: "🔔 Rappels activés", notifyDenied: "🔕 Notifications bloquées dans le navigateur", notifyUnsupported: "Notifications non prises en charge ici", notifyHint: "Fonctionne quand l'appli est ouverte ou en arrière-plan", installBtn: "📲 Installer l'appli", iosHint: "Touchez Partager → Sur l'écran d'accueil", soonOff: "Coupure dans {m} min", soonOn: "Retour du courant dans {m} min", notifyEnabledMsg: "Rappels activés", donateBtn: "💛 Un centime pour la Victoire!", lookupLink: "🔍 Recherche par rue" },
+            es: { locale: 'es-ES', slogan: "¡BUQUE DE GUERRA RUSO, VETE A LA M*ERDA!", mainTitle: "Zaporiyia - Horario de cortes", queuePrefix: "Cola", today: "Hoy", tomorrow: "Mañana", on: "Hay luz", off: "Sin luz", currentOn: "Ahora hay luz", currentOff: "Ahora no hay luz", updateBtn: "Actualizar datos", updating: "Actualizando...", fallbackStatus: "Actualizando datos", fallbackText: "Actualizando datos", noData: "Horario aún no publicado", offTotal: "Sin luz", hUnit: "h", feedbackBtn: "✉️ Contacto · Pedidos · Sugerencias", feedbackSubject: "Horario de cortes: contacto", notifyOff: "🔔 Avisarme de los cortes", notifyOn: "🔔 Avisos activados", notifyDenied: "🔕 Notificaciones bloqueadas en el navegador", notifyUnsupported: "Notificaciones no compatibles aquí", notifyHint: "Funciona con la app abierta o en segundo plano", installBtn: "📲 Instalar app", iosHint: "Pulsa Compartir → Añadir a pantalla de inicio", soonOff: "Se irá la luz en {m} min", soonOn: "Volverá la luz en {m} min", notifyEnabledMsg: "Avisos activados", donateBtn: "💛 ¡Un centavo para la Victoria!", lookupLink: "🔍 Buscar cola por calle" },
+            it: { locale: 'it-IT', slogan: "NAVE DA GUERRA RUSSA, VAFF*NCULO!", mainTitle: "Zaporižžja - Orario interruzioni", queuePrefix: "Coda", today: "Oggi", tomorrow: "Domani", on: "C'è corrente", off: "Manca corrente", currentOn: "Ora c'è corrente", currentOff: "Ora manca la corrente", updateBtn: "Aggiorna dati", updating: "Aggiornamento...", fallbackStatus: "Aggiornamento dati", fallbackText: "Aggiornamento dati", noData: "Orario non ancora pubblicato", offTotal: "Senza corrente", hUnit: "h", feedbackBtn: "✉️ Contatti · Ordini · Suggerimenti", feedbackSubject: "Orario interruzioni: contatto", notifyOff: "🔔 Avvisami dei blackout", notifyOn: "🔔 Avvisi attivi", notifyDenied: "🔕 Notifiche bloccate nel browser", notifyUnsupported: "Notifiche non supportate qui", notifyHint: "Funziona con l'app aperta o in background", installBtn: "📲 Installa app", iosHint: "Tocca Condividi → Aggiungi a Home", soonOff: "Tra {m} min va via la corrente", soonOn: "Tra {m} min torna la corrente", notifyEnabledMsg: "Avvisi attivati", donateBtn: "💛 Un centesimo per la Vittoria!", lookupLink: "🔍 Cerca coda per via" }
+        };
+
+        let currentLang = localStorage.getItem('selected_lang') || 'uk';
+        if (!translations[currentLang]) currentLang = 'uk';
+        let currentQueue = localStorage.getItem('selected_queue') || '1.1';
+        let currentDay = 'today';
+        let scheduleData = null;
+        const DEFAULT_QUEUES = ["1.1", "1.2", "2.1", "2.2", "3.1", "3.2", "4.1", "4.2", "5.1", "5.2", "6.1", "6.2"];
+        let queues = DEFAULT_QUEUES;
+
+        // id збігається з ключами CITIES у scraper.py (файл data/<id>.json)
+        const CITIES = {
+            zaporizhzhia: { uk: 'Запоріжжя', en: 'Zaporizhzhia', pl: 'Zaporoże', fr: 'Zaporijjia', es: 'Zaporiyia', it: 'Zaporižžja', de: 'Saporischschja' },
+            kyiv:         { uk: 'Київ',      en: 'Kyiv',         pl: 'Kijów',    fr: 'Kyiv',       es: 'Kiev',     it: 'Kiev',       de: 'Kiew' },
+            kharkiv:      { uk: 'Харків',    en: 'Kharkiv',      pl: 'Charków',  fr: 'Kharkiv',    es: 'Járkov',   it: 'Charkiv',    de: 'Charkiw' },
+            odesa:        { uk: 'Одеса',     en: 'Odesa',        pl: 'Odessa',   fr: 'Odessa',     es: 'Odesa',    it: 'Odessa',     de: 'Odessa' },
+            lviv:         { uk: 'Львів',     en: 'Lviv',         pl: 'Lwów',     fr: 'Lviv',       es: 'Leópolis', it: 'Leopoli',    de: 'Lwiw' }
+        };
+        const urlCity = new URLSearchParams(location.search).get('city');
+        let currentCity = (urlCity && CITIES[urlCity]) ? urlCity : (localStorage.getItem('selected_city') || 'zaporizhzhia');
+        if (!CITIES[currentCity]) currentCity = 'zaporizhzhia';
+        const cacheKey = () => 'sched_data_v4_' + currentCity;
+        const fetchKey = () => 'last_fetch_time_' + currentCity;
+        const cityName = () => CITIES[currentCity][currentLang] || CITIES[currentCity].uk;
+
+        function renderCitySelect() {
+            const sel = document.getElementById('city-select');
+            sel.innerHTML = '';
+            for (const id in CITIES) {
+                const o = document.createElement('option');
+                o.value = id; o.textContent = CITIES[id][currentLang] || CITIES[id].uk;
+                sel.appendChild(o);
+            }
+            sel.value = currentCity;
+        }
+        function changeCity() {
+            currentCity = document.getElementById('city-select').value;
+            localStorage.setItem('selected_city', currentCity);
+            scheduleData = null;
+            fetchSchedule(true);
+        }
+
+        document.getElementById('lang-select').value = currentLang;
+
+        let animDisabled = localStorage.getItem('animations_disabled') === 'true';
+        if (animDisabled) {
+            document.body.classList.add('no-anim');
+            document.getElementById('anim-btn').classList.add('disabled');
+        }
+
+        function toggleAnimation() {
+            animDisabled = !animDisabled;
+            if (animDisabled) resetTilt();
+            localStorage.setItem('animations_disabled', animDisabled);
+            document.body.classList.toggle('no-anim', animDisabled);
+            document.getElementById('anim-btn').classList.toggle('disabled', animDisabled);
+        }
+
+        function renderQueueButtons() {
+            queues = (scheduleData && Array.isArray(scheduleData.queues) && scheduleData.queues.length) ? scheduleData.queues : DEFAULT_QUEUES;
+            if (!queues.includes(currentQueue)) currentQueue = queues[0];
+            const container = document.getElementById('queue-buttons');
+            container.innerHTML = '';
+            queues.forEach(q => {
+                const btn = document.createElement('button');
+                btn.className = `queue-btn ${q === currentQueue ? 'active' : ''}`;
+                btn.innerText = q;
+                btn.onclick = () => changeQueue(q);
+                container.appendChild(btn);
+            });
+        }
+
+        async function fetchSchedule(forced = false) {
+            const now = Date.now();
+            const lastFetch = localStorage.getItem(fetchKey());
+            const btn = document.getElementById('update-btn');
+
+            if (!forced && lastFetch && (now - lastFetch < 15 * 60 * 1000)) {
+                loadFromCache();
+                return;
+            }
+
+            btn.innerText = translations[currentLang].updating;
+            try {
+                const response = await fetch('data/' + currentCity + '.json?t=' + Date.now());
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && (data.today || data.tomorrow)) {
+                        scheduleData = data;
+                        localStorage.setItem(cacheKey(), JSON.stringify(scheduleData));
+                        localStorage.setItem(fetchKey(), Date.now());
+                    } else {
+                        throw new Error("Invalid structure");
+                    }
+                } else {
+                    loadFromCache();
+                }
+            } catch (err) {
+                console.warn("Помилка:", err);
+                loadFromCache();
+            }
+            btn.innerText = translations[currentLang].updateBtn;
+            updateContent();
+        }
+
+        function loadFromCache() {
+            const cached = localStorage.getItem(cacheKey());
+            if (cached) {
+                try { scheduleData = JSON.parse(cached); }
+                catch(e) { scheduleData = null; }
+            } else {
+                scheduleData = null;
+            }
+            updateContent();
+        }
+
+        // Дата за київським часом (GitHub/скрапер рахують дні саме так)
+        function kyivISO(offsetDays = 0) {
+            const d = new Date(Date.now() + offsetDays * 86400000);
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+        }
+
+        // Повертає графік за день або null, якщо дані відсутні/застарілі
+        function getDayData(day) {
+            if (!scheduleData) return null;
+            const dates = scheduleData.dates;
+            if (!dates) return scheduleData[day] || null;   // старий формат без дат
+            const want = kyivISO(day === 'tomorrow' ? 1 : 0);
+            if (dates.today === want) {
+                if (day === 'tomorrow' && scheduleData.tomorrow_missing) return null;
+                return scheduleData[day] || null;
+            }
+            // файл на добу застарів: його "завтра" — це вже наше "сьогодні"
+            if (dates.tomorrow === want && !scheduleData.tomorrow_missing) return scheduleData.tomorrow || null;
+            return null;
+        }
+
+        function updateContent() {
+            const t = translations[currentLang];
+            document.documentElement.lang = currentLang;
+            document.getElementById('slogan-text').innerText = t.slogan;
+            const titleSuffix = t.mainTitle.split(' - ').slice(1).join(' - ');
+            document.getElementById('main-title').innerText = cityName() + ' - ' + titleSuffix;
+            document.title = document.getElementById('main-title').innerText;
+            renderCitySelect();
+            // пошук черги за вулицею — лише для Запоріжжя
+            document.getElementById('lookup-link').parentElement.style.display = currentCity === 'zaporizhzhia' ? '' : 'none';
+            document.getElementById('tab-today').innerText = t.today;
+            document.getElementById('tab-tomorrow').innerText = t.tomorrow;
+            document.getElementById('update-btn').innerText = t.updateBtn;
+            document.getElementById('donate-btn').innerText = t.donateBtn;
+            document.getElementById('lookup-link').innerText = t.lookupLink;
+            renderPwaButtons();
+            checkReminders();
+            const fb = document.getElementById('feedback-link');
+            fb.innerText = t.feedbackBtn;
+            fb.href = 'mailto:1y3yyy@gmail.com?subject=' + encodeURIComponent(t.feedbackSubject);
+
+            document.getElementById('tab-today').classList.toggle('active', currentDay === 'today');
+            document.getElementById('tab-tomorrow').classList.toggle('active', currentDay === 'tomorrow');
+
+            const [ty, tm, td] = kyivISO(currentDay === 'tomorrow' ? 1 : 0).split('-').map(Number);
+            const targetDate = new Date(Date.UTC(ty, tm - 1, td, 12));
+
+            document.getElementById('date-display').innerText = targetDate.toLocaleDateString(t.locale, {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'
+            });
+            document.getElementById('subtitle').innerText = `${t.queuePrefix} ${currentQueue}`;
+
+            const listElement = document.getElementById('schedule-list');
+            const statusBox = document.getElementById('status-box');
+            listElement.innerHTML = '';
+
+            const dayData = getDayData(currentDay);
+            renderTimeline(null, null);
+            if (!dayData || !dayData[currentQueue]) {
+                if (currentDay === 'tomorrow' && scheduleData) {
+                    statusBox.innerText = t.noData;              // завтра ще не опубліковано
+                    statusBox.className = 'status-box fallback';
+                } else {
+                    statusBox.innerText = t.fallbackStatus;
+                    statusBox.className = 'status-box fallback';
+                    const li = document.createElement('li');
+                    li.style.justifyContent = 'center';
+                    li.innerHTML = `<span class="time-slot" style="color: var(--text-secondary);">${t.fallbackText}</span>`;
+                    listElement.appendChild(li);
+                }
+                renderQueueButtons();
+                return;
+            }
+
+            const activeSchedule = dayData[currentQueue];
+            
+            if (activeSchedule.length === 1 && activeSchedule[0].status === "дані оновлюються") {
+                statusBox.innerText = t.fallbackStatus;
+                statusBox.className = 'status-box fallback';
+                const li = document.createElement('li');
+                li.style.justifyContent = 'center';
+                li.innerHTML = `<span class="time-slot" style="color: var(--text-secondary); text-shadow: 0 1px 2px rgba(0,0,0,0.5);">${t.fallbackText}</span>`;
+                listElement.appendChild(li);
+            } else {
+                const kp = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+                const currentTotalMinutes = (+kp.find(p => p.type === 'hour').value % 24) * 60 + +kp.find(p => p.type === 'minute').value;
+                let currentStatus = "on";
+                let offTotal = 0;
+
+                activeSchedule.forEach(item => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <span class="time-slot">${item.time}</span>
+                        <span class="status-slot ${item.status}">${item.status === 'on' ? t.on : t.off}</span>
+                    `;
+                    listElement.appendChild(li);
+
+                    offTotal += item.status === 'off' ? intervalMinutes(item.time) : 0;
+                    if (currentDay === 'today' && item.time.includes('-')) {
+                        const [startStr, endStr] = item.time.split(' - ');
+                        const [startHr, startMin] = startStr.split(':').map(Number);
+                        const [endHr, endMin] = endStr.split(':').map(Number);
+                        let startTotal = startHr * 60 + startMin;
+                        let endTotal = endHr * 60 + endMin;
+                        if (endTotal <= startTotal && endStr !== "00:00") endTotal += 24 * 60;
+                        if (currentTotalMinutes >= startTotal && currentTotalMinutes < endTotal) {
+                            currentStatus = item.status;
+                            li.classList.add('now');
+                        }
+                    }
+                });
+
+                renderTimeline(activeSchedule, currentDay === 'today' ? currentTotalMinutes : null);
+                if (currentDay === 'tomorrow') {
+                    if (offTotal === 0) {
+                        statusBox.innerText = t.on;
+                        statusBox.className = 'status-box on';
+                    } else {
+                        const hrs = (offTotal / 60).toFixed(1).replace(/\.0$/, '');
+                        statusBox.innerText = `${t.offTotal}: ${hrs} ${t.hUnit}`;
+                        statusBox.className = 'status-box fallback';
+                    }
+                } else {
+                    statusBox.innerText = currentStatus === 'on' ? t.currentOn : t.currentOff;
+                    statusBox.className = `status-box ${currentStatus}`;
+                }
+            }
+            renderQueueButtons();
+        }
+
+        function changeDay(day) { currentDay = day; updateContent(); }
+        function changeLanguage() { currentLang = document.getElementById('lang-select').value; localStorage.setItem('selected_lang', currentLang); updateContent(); }
+        function changeQueue(q) { currentQueue = q; localStorage.setItem('selected_queue', q); updateContent(); }
+        function toMin(str) { const [h, m] = str.split(':').map(Number); return h * 60 + m; }
+        function intervalMinutes(range) {
+            const [a, b] = range.split(' - ');
+            let s = toMin(a), e = toMin(b);
+            if (e <= s) e += 1440;
+            return e - s;
+        }
+        function renderTimeline(schedule, nowMin) {
+            const wrap = document.getElementById('timeline-wrap');
+            const scale = document.getElementById('timeline-scale');
+            const marker = document.getElementById('timeline-marker');
+            const bar = document.getElementById('timeline');
+            if (!schedule) { wrap.style.display = 'none'; scale.style.display = 'none'; return; }
+            bar.innerHTML = schedule.map(i => `<span class="${i.status}" style="flex:${intervalMinutes(i.time)}"></span>`).join('');
+            wrap.style.display = 'block'; scale.style.display = 'flex';
+            if (nowMin === null) { marker.style.display = 'none'; }
+            else { marker.style.display = 'block'; marker.style.left = (nowMin / 1440 * 100) + '%'; }
+        }
+
+        // 3D-нахил: тільки під час руху курсора/пальця, у спокої картка пласка (цифри різкі)
+        const card = document.getElementById('main-card');
+        let tiltRaf = null;
+        function resetTilt() {
+            card.classList.remove('tilting');
+            card.style.transform = '';
+            ['--mx', '--my', '--sx', '--sy'].forEach(p => card.style.removeProperty(p));
+        }
+        document.addEventListener('pointermove', e => {
+            if (animDisabled || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (tiltRaf) return;
+            tiltRaf = requestAnimationFrame(() => {
+                tiltRaf = null;
+                const nx = (e.clientX / innerWidth - 0.5) * 2;
+                const ny = (e.clientY / innerHeight - 0.5) * 2;
+                card.style.transform = `perspective(1000px) rotateX(${(-ny * 6).toFixed(2)}deg) rotateY(${(nx * 6).toFixed(2)}deg)`;
+                card.style.setProperty('--mx', (50 + nx * 50).toFixed(1) + '%');
+                card.style.setProperty('--my', (50 + ny * 50).toFixed(1) + '%');
+                card.style.setProperty('--sx', (-nx * 14).toFixed(1));
+                card.style.setProperty('--sy', (-ny * 14).toFixed(1));
+                card.classList.add('tilting');
+            });
+        });
+        document.documentElement.addEventListener('mouseleave', resetTilt);
+        document.addEventListener('pointerup', e => { if (e.pointerType === 'touch') resetTilt(); });
+        document.addEventListener('pointercancel', resetTilt);
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', currentTheme);
+        }
+
+
+        // ================= PWA: установка, сервіс-воркер, нагадування =================
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW:', err));
+        }
+
+        let deferredInstall = null;
+        const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+        window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; renderPwaButtons(); });
+        window.addEventListener('appinstalled', () => { deferredInstall = null; renderPwaButtons(); });
+
+        async function installApp() {
+            if (deferredInstall) {
+                deferredInstall.prompt();
+                await deferredInstall.userChoice;
+                deferredInstall = null;
+                renderPwaButtons();
+            } else if (isIOS) {
+                alert(translations[currentLang].iosHint);
+            }
+        }
+
+        const notifySupported = () => 'Notification' in window;
+        const notifyEnabled = () => localStorage.getItem('notify_enabled') === 'true' && notifySupported() && Notification.permission === 'granted';
+
+        function renderPwaButtons() {
+            const t = translations[currentLang];
+            const nb = document.getElementById('notify-btn');
+            const hint = document.getElementById('notify-hint');
+            const ib = document.getElementById('install-btn');
+            if (!notifySupported()) {
+                nb.style.display = 'none'; hint.innerText = t.notifyUnsupported;
+            } else if (Notification.permission === 'denied') {
+                nb.innerText = t.notifyDenied; nb.classList.remove('active'); hint.innerText = '';
+            } else {
+                const on = notifyEnabled();
+                nb.innerText = on ? t.notifyOn : t.notifyOff;
+                nb.classList.toggle('active', on);
+                hint.innerText = t.notifyHint;
+            }
+            ib.innerText = t.installBtn;
+            ib.style.display = (!isStandalone() && (deferredInstall || isIOS)) ? 'block' : 'none';
+        }
+
+        async function showNotice(title, body, tag) {
+            const opts = { body, tag, icon: 'icon-192.png', badge: 'icon-192.png' };
+            try {
+                const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+                if (reg) { await reg.showNotification(title, opts); return; }
+            } catch (e) { /* fallback нижче */ }
+            try { new Notification(title, opts); } catch (e) { console.warn(e); }
+        }
+
+        async function toggleNotify() {
+            if (!notifySupported()) return;
+            if (notifyEnabled()) {                       // вимкнути
+                localStorage.setItem('notify_enabled', 'false');
+                renderPwaButtons();
+                return;
+            }
+            const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+            if (perm === 'granted') {
+                localStorage.setItem('notify_enabled', 'true');
+                showNotice(`${translations[currentLang].queuePrefix} ${currentQueue}`, translations[currentLang].notifyEnabledMsg, 'enabled');
+                checkReminders();
+            }
+            renderPwaButtons();
+        }
+
+        // Нагадування за 15 хв до зміни стану для обраної черги (працює, поки сторінка/застосунок живі)
+        const REMIND_BEFORE = 15;
+        function checkReminders() {
+            if (!notifyEnabled()) return;
+            const day = getDayData('today');
+            if (!day || !day[currentQueue]) return;
+            const kp = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+            const nowMin = (+kp.find(p => p.type === 'hour').value % 24) * 60 + +kp.find(p => p.type === 'minute').value;
+            const t = translations[currentLang];
+            for (const item of day[currentQueue]) {
+                const start = toMin(item.time.split(' - ')[0]);
+                const left = start - nowMin;
+                if (start === 0 || left <= 0 || left > REMIND_BEFORE) continue;
+                const key = `notified_${kyivISO(0)}_${currentQueue}_${start}`;
+                if (localStorage.getItem(key)) continue;
+                localStorage.setItem(key, '1');
+                const msg = (item.status === 'off' ? t.soonOff : t.soonOn).replace('{m}', left);
+                showNotice(`${t.queuePrefix} ${currentQueue}`, msg, key);
+            }
+        }
+
+        renderPwaButtons();
+        checkReminders();
+        setInterval(checkReminders, 60000);
+
+        fetchSchedule(false);
+        setInterval(updateContent, 60000);   // оновлюємо «зараз» щохвилини
+    </script>
+</body>
+</html>
