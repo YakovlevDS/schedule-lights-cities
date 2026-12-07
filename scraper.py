@@ -325,6 +325,8 @@ def normalize_days(days):
 
 def make_json_source(urls):
     def source(today):
+        tomorrow = today + timedelta(days=1)
+        merged = {}
         for url in urls:
             txt = fetch(url, retries=2)
             if not txt:
@@ -335,10 +337,12 @@ def make_json_source(urls):
                 print(f"[json] {url}: не разобрать: {e}")
                 continue
             print(f"[json] {url}: даты {sorted(str(d) for d in days)}")
-            if any(d >= today for d in days):   # устаревший файл не берём
-                return normalize_days(days)
-            print("[json] файл устарел, пробую следующий источник")
-        return {}
+            for d, q in days.items():
+                if d >= today and d not in merged:
+                    merged[d] = q
+            if today in merged and tomorrow in merged:
+                break
+        return normalize_days(merged)
     return source
 
 
