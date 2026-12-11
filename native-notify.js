@@ -1,3 +1,6 @@
+/* У додатку (Android) графіки беремо з сайту, у браузері — відносний шлях */
+window.DATA_BASE = (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())
+  ? 'https://yakovlevds.github.io/schedule-lights-cities/' : '';
 /* Нативні локальні сповіщення для Android-обгортки (Capacitor). У браузері нічого не робить.
  * Підключати в index.html ПЕРШИМ у <head>:  <script src="native-notify.js"></script>
  * Без Firebase/Google Play Services — підходить для F-Droid. */
