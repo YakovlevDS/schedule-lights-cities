@@ -1,0 +1,4 @@
+cd ~/Documents
+git clone https://github.com/YakovlevDS/schedule-lights-cities.git
+cd schedule-lights-cities
+ls
