@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.yakovlevds.schedulelights",
+  "appName": "Світло",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#0f172a"
+    }
+  }
+}

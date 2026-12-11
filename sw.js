@@ -1,5 +1,5 @@
 const CACHE = 'outage-v2';
-const SHELL = ['./', 'index.html', 'bg.webp', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const SHELL = ['./', 'index.html', 'bg.webp', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'native-notify.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(

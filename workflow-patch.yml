@@ -1,0 +1,13 @@
+# У .github/workflows/deploy.yml, job run-scraper, ДОДАЙТЕ два кроки навколо "Run scraper":
+
+      - name: Snapshot previous schedules
+        run: python scripts/notify_ntfy.py snapshot
+
+      - name: Run scraper
+        run: python scraper.py
+
+      - name: Send ntfy pushes about changes
+        run: python scripts/notify_ntfy.py diff
+        env:
+          TOPIC_PREFIX: yakovlevds-svitlo
+          # NTFY_SERVER: https://ntfy.example.com   # якщо піднімете свій сервер
