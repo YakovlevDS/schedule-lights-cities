@@ -1,0 +1,7 @@
+Shows power outage schedules by queue (1.1–6.2) for Zaporizhzhia, Kyiv, Kharkiv, Odesa and Lviv.
+
+• Schedule for today and tomorrow
+• Reminders 15 minutes before an outage and before the power returns, working without internet
+• No ads, no trackers, no Google services
+
+Data comes from public sources of the regional power distributors. The app is not official.

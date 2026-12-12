@@ -1,0 +1,1 @@
+First release: outage schedules by queue for five cities, local reminders, no Google services.

@@ -2,6 +2,7 @@ Categories:
   - Utilities
 License: GPL-3.0-only
 AuthorName: YakovlevDS
+WebSite: https://yakovlevds.github.io/schedule-lights-cities/
 SourceCode: https://github.com/YakovlevDS/schedule-lights-cities
 IssueTracker: https://github.com/YakovlevDS/schedule-lights-cities/issues
 
@@ -18,11 +19,10 @@ Builds:
     sudo:
       - apt-get update
       - apt-get install -y nodejs npm
-    init: cd ../.. && npm ci && npm run build:www && npx cap sync android
+    init: cd ../.. && npm ci && npm run build:www && npx cap sync android && rm -rf
+      node_modules/@capacitor/cli/assets
     gradle:
       - yes
-    scanignore:
-      - android/app/src/main/assets/public
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
